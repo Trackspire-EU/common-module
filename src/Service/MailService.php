@@ -116,11 +116,11 @@ class MailService
         $variables = [
             'SITE_NAME' => $siteName,
             'SITE_DOMAIN' => $siteDomain,
-            'PERIOD_FROM' => $period['from'],
-            'PERIOD_TO' => $period['to'],
-            'PAGEVIEWS' => $kpis['pageviews'],
-            'VISITORS' => $kpis['visitors'],
-            // Resend checks values against the type declared in the template, which is `string` for this variable.
+            'PERIOD_FROM' => (string) $period['from'],
+            'PERIOD_TO' => (string) $period['to'],
+            // Resend checks values against the types declared in the template, which are all `string` here.
+            'PAGEVIEWS' => (string) $kpis['pageviews'],
+            'VISITORS' => (string) $kpis['visitors'],
             'SESSIONS' => (string) $kpis['sessions'],
             'BOUNCE_RATE' => $bounceRate,
             'TOP_PAGES_HTML' => $topPagesRows,
