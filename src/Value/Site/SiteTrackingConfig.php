@@ -6,6 +6,12 @@ namespace Trackspire\CommonModule\Value\Site;
 
 class SiteTrackingConfig
 {
+    /** Settings (keys as in toArray()) that only a browser can collect; a mobile site has them switched off. */
+    public const array WEB_ONLY_SETTINGS = [
+        'webVitals', 'trackOutbound', 'trackSpaNavigation', 'trackButtonClicks', 'trackCopy',
+        'trackFormInteractions', 'trackHeatmap',
+    ];
+
     private function __construct(
         public readonly bool $blockBots,
         public readonly bool $webVitals,
@@ -58,6 +64,26 @@ class SiteTrackingConfig
             trackFormInteractions: (bool) $row['track_form_interactions'],
             trackHeatmap:          (bool) ($row['track_heatmap'] ?? false),
             saltUserIds:           (bool) ($row['salt_user_ids'] ?? false),
+        );
+    }
+
+    /** The same settings with every entry of WEB_ONLY_SETTINGS switched off */
+    public function withoutWebOnlyFeatures(): self
+    {
+        return new self(
+            blockBots:             $this->blockBots,
+            webVitals:             false,
+            trackErrors:           $this->trackErrors,
+            trackOutbound:         false,
+            trackUrlParams:        $this->trackUrlParams,
+            trackInitial:          $this->trackInitial,
+            trackSpaNavigation:    false,
+            trackIp:               $this->trackIp,
+            trackButtonClicks:     false,
+            trackCopy:             false,
+            trackFormInteractions: false,
+            trackHeatmap:          false,
+            saltUserIds:           $this->saltUserIds,
         );
     }
 
