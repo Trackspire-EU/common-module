@@ -31,7 +31,7 @@ class EarlyAccessCodeRepository
                 'id'         => $code->getId()->asString(),
                 'code'       => $code->getCode(),
                 'max_uses'   => $code->getMaxUses(),
-                'email'      => $code->getEmail(),
+                'email'      => $code->getEmail()?->asString(),
                 'note'       => $code->getNote(),
                 'expires_at' => $code->getExpiresAt()?->format('Y-m-d H:i:s'),
                 'created_by' => $code->getCreatedBy(),
