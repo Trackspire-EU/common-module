@@ -17,6 +17,8 @@ class User
         private ?DateTimeImmutable $lastActive,
         private readonly DateTimeImmutable $createdAt,
         private readonly ?DateTimeImmutable $updatedAt,
+        private ?DateTimeImmutable $emailVerifiedAt,
+        private ?UserName $name = null,
     ) {
     }
 
@@ -33,19 +35,26 @@ class User
             null,
             UtcDate::now(),
             null,
+            null,
         );
     }
 
-    public static function createForOAuth(string $email): self
+    /**
+     * @param bool $isEmailVerified True when the provider confirmed that the address belongs to the account holder
+     */
+    public static function createForOAuth(string $email, bool $isEmailVerified): self
     {
+        $now = UtcDate::now();
+
         return new self(
             UserId::fromRandom(),
             UserEmail::from($email),
             null,
             true,
             null,
-            UtcDate::now(),
+            $now,
             null,
+            $isEmailVerified ? $now : null,
         );
     }
 
@@ -54,6 +63,8 @@ class User
         $updatedAt = $row['updated_at'] === null ? null : new DateTimeImmutable($row['updated_at']);
         $lastActive = $row['last_active'] === null ? null : new DateTimeImmutable($row['last_active']);
         $password = $row['password'] !== null ? UserPassword::fromHash($row['password']) : null;
+        $emailVerifiedAt = isset($row['email_verified_at']) ? new DateTimeImmutable($row['email_verified_at']) : null;
+        $name = isset($row['name']) && $row['name'] !== '' ? UserName::fromDatabase($row['name']) : null;
 
         return new self(
             UserId::from($row['user_id']),
@@ -63,6 +74,8 @@ class User
             $lastActive,
             new DateTimeImmutable($row['created_at']),
             $updatedAt,
+            $emailVerifiedAt,
+            $name,
         );
     }
 
@@ -71,7 +84,9 @@ class User
         return  [
             'userId' => $this->userId->asString(),
             'email' => $this->email->asString(),
+            'name' => $this->name?->asString(),
             'isActive' => $this->isActive,
+            'emailVerified' => $this->isEmailVerified(),
             'lastActive' => $this->lastActive?->format('Y-m-d H:i:s'),
             'createdAt' => $this->createdAt->format('Y-m-d H:i:s'),
             'updatedAt' => $this->updatedAt?->format('Y-m-d H:i:s'),
@@ -121,6 +136,37 @@ class User
     public function setPassword(UserPassword $password): void
     {
         $this->password = $password;
+    }
+
+    public function getName(): ?UserName
+    {
+        return $this->name;
+    }
+
+    public function setName(?UserName $name): void
+    {
+        $this->name = $name;
+    }
+
+    public function isEmailVerified(): bool
+    {
+        return $this->emailVerifiedAt !== null;
+    }
+
+    public function getEmailVerifiedAt(): ?DateTimeImmutable
+    {
+        return $this->emailVerifiedAt;
+    }
+
+    public function markEmailVerified(): void
+    {
+        $this->emailVerifiedAt ??= UtcDate::now();
+    }
+
+    /** Leaves the account without a password, it can then only be entered through a linked provider */
+    public function removePassword(): void
+    {
+        $this->password = null;
     }
 
     public function setIsActive(bool $isActive): void
