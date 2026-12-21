@@ -18,6 +18,7 @@ class User
         private readonly DateTimeImmutable $createdAt,
         private readonly ?DateTimeImmutable $updatedAt,
         private ?DateTimeImmutable $emailVerifiedAt,
+        private ?UserName $name = null,
     ) {
     }
 
@@ -63,6 +64,7 @@ class User
         $lastActive = $row['last_active'] === null ? null : new DateTimeImmutable($row['last_active']);
         $password = $row['password'] !== null ? UserPassword::fromHash($row['password']) : null;
         $emailVerifiedAt = isset($row['email_verified_at']) ? new DateTimeImmutable($row['email_verified_at']) : null;
+        $name = isset($row['name']) && $row['name'] !== '' ? UserName::fromDatabase($row['name']) : null;
 
         return new self(
             UserId::from($row['user_id']),
@@ -73,6 +75,7 @@ class User
             new DateTimeImmutable($row['created_at']),
             $updatedAt,
             $emailVerifiedAt,
+            $name,
         );
     }
 
@@ -81,6 +84,7 @@ class User
         return  [
             'userId' => $this->userId->asString(),
             'email' => $this->email->asString(),
+            'name' => $this->name?->asString(),
             'isActive' => $this->isActive,
             'emailVerified' => $this->isEmailVerified(),
             'lastActive' => $this->lastActive?->format('Y-m-d H:i:s'),
@@ -132,6 +136,16 @@ class User
     public function setPassword(UserPassword $password): void
     {
         $this->password = $password;
+    }
+
+    public function getName(): ?UserName
+    {
+        return $this->name;
+    }
+
+    public function setName(?UserName $name): void
+    {
+        $this->name = $name;
     }
 
     public function isEmailVerified(): bool
