@@ -82,6 +82,15 @@ final class SecurityNotice
         );
     }
 
+    public static function passkeyAdded(string $passkeyName): self
+    {
+        return new self(
+            'New passkey for your Trackspire account',
+            'A passkey was added',
+            'A passkey named "' . $passkeyName . '" was added. It signs in to your account without password.',
+        );
+    }
+
     public static function apiTokenCreated(string $tokenName): self
     {
         return new self(
