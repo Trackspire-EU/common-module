@@ -45,6 +45,12 @@ class UserPassword
         return password_verify($plainPassword, $this->password);
     }
 
+    /** True when the hash was made with older settings (e.g. a lower bcrypt cost) than new hashes get */
+    public function needsRehash(): bool
+    {
+        return password_needs_rehash($this->password, PASSWORD_DEFAULT);
+    }
+
     public function asString(): string
     {
         return $this->password;
