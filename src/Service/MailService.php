@@ -11,6 +11,7 @@ use Resend\Client as ResendClient;
 use Trackspire\CommonModule\Repository\EnvironmentRepository;
 use Trackspire\CommonModule\Value\User\SecurityNotice;
 use Trackspire\CommonModule\Value\User\UserEmail;
+use Trackspire\CommonModule\Value\User\UserName;
 
 class MailService
 {
@@ -37,6 +38,12 @@ class MailService
 
     /** Resend dashboard template ID for confirming the deletion of an account */
     private const string TEMPLATE_ACCOUNT_DELETION = 'd4628cd4-494b-4821-8fc6-d16fe55e3772';
+
+    /** Resend dashboard template ID for the welcome email, sent once the address is confirmed */
+    private const string TEMPLATE_WELCOME = 'b44e1711-b51c-47ca-bdd7-ffdffc1a98df';
+
+    /** Where the welcome email points for help */
+    private const string DOCS_URL = 'https://docs.trackspire.eu/docs/installation';
 
     /** How long a confirmation link stays valid, as shown in the mail */
     private const string EMAIL_CONFIRMATION_EXPIRES_IN = '24 hours';
@@ -205,6 +212,22 @@ class MailService
                 'EXPIRES_IN' => $expiresIn,
             ],
         );
+    }
+
+    /** The template greets with "there" when no name is sent. */
+    public function sendWelcomeEmail(UserEmail $toEmail, ?UserName $name): void
+    {
+        $appUrl = $this->envRepo->get('APP_URL', 'http://localhost:5173');
+
+        $variables = [
+            'DASHBOARD_URL' => $appUrl . '/dashboard',
+            'DOCS_URL' => self::DOCS_URL,
+        ];
+        if ($name !== null) {
+            $variables['GREETING_NAME'] = htmlspecialchars($name->asString(), ENT_NOQUOTES);
+        }
+
+        $this->sendTemplate($toEmail->asString(), 'Welcome to Trackspire', self::TEMPLATE_WELCOME, $variables);
     }
 
     public function sendSecurityNotice(UserEmail $toEmail, SecurityNotice $notice, DateTimeImmutable $occurredAt): void
