@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Trackspire\CommonModule\Service;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Resend;
 use Resend\Client as ResendClient;
 use Trackspire\CommonModule\Repository\EnvironmentRepository;
+use Trackspire\CommonModule\Value\User\SecurityNotice;
 use Trackspire\CommonModule\Value\User\UserEmail;
 
 class MailService
@@ -26,6 +28,15 @@ class MailService
 
     /** Resend dashboard template ID for the new-login-location alert email */
     private const string TEMPLATE_NEW_LOGIN = '036db034-507b-46f3-9bc1-929b29f56d91';
+
+    /** Resend dashboard template ID for confirming an email address, after registration or an address change */
+    private const string TEMPLATE_EMAIL_CONFIRMATION = 'eb0178f2-6686-442c-ab63-2f832145fcea';
+
+    /** Resend dashboard template ID for security notices about changes to an account */
+    private const string TEMPLATE_SECURITY_NOTICE = '4c6ae8ad-9423-4fb0-9c21-9e373618b1db';
+
+    /** How long a confirmation link stays valid, as shown in the mail */
+    private const string EMAIL_CONFIRMATION_EXPIRES_IN = '24 hours';
 
     private readonly ResendClient $resend;
 
@@ -154,6 +165,62 @@ class MailService
                 'IP_ADDRESS' => $ipAddress,
                 'LOCATION' => $location,
                 'LOGIN_TIME' => $loginAt->format(DATE_ATOM),
+            ],
+        );
+    }
+
+    public function sendRegistrationConfirmation(UserEmail $toEmail, string $token): void
+    {
+        $this->sendEmailConfirmation(
+            $toEmail,
+            $token,
+            'Confirm your email address',
+            'Welcome to Trackspire! Please confirm that this address belongs to you.',
+        );
+    }
+
+    public function sendEmailChangeConfirmation(UserEmail $toEmail, string $token): void
+    {
+        $this->sendEmailConfirmation(
+            $toEmail,
+            $token,
+            'Confirm your new email address',
+            'You asked to use this address for your Trackspire account. It is only changed once you confirm.',
+        );
+    }
+
+    public function sendSecurityNotice(UserEmail $toEmail, SecurityNotice $notice, DateTimeImmutable $occurredAt): void
+    {
+        $appUrl = $this->envRepo->get('APP_URL', 'http://localhost:5173');
+
+        $this->sendTemplate(
+            $toEmail->asString(),
+            $notice->getSubject(),
+            self::TEMPLATE_SECURITY_NOTICE,
+            [
+                'HEADLINE' => $notice->getHeadline(),
+                // Inserted unescaped by the template, and the message can contain names users chose.
+                'MESSAGE' => htmlspecialchars($notice->getMessage(), ENT_NOQUOTES),
+                'OCCURRED_AT' => $occurredAt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i'),
+                'ACCOUNT_URL' => $appUrl . '/dashboard/profile',
+            ],
+        );
+    }
+
+    private function sendEmailConfirmation(UserEmail $toEmail, string $token, string $headline, string $message): void
+    {
+        $appUrl = $this->envRepo->get('APP_URL', 'http://localhost:5173');
+
+        $this->sendTemplate(
+            $toEmail->asString(),
+            $headline,
+            self::TEMPLATE_EMAIL_CONFIRMATION,
+            [
+                'HEADLINE' => $headline,
+                'MESSAGE' => $message,
+                'EMAIL_ADDRESS' => htmlspecialchars($toEmail->asString(), ENT_NOQUOTES),
+                'CONFIRM_URL' => $appUrl . '/confirm-email?token=' . urlencode($token),
+                'EXPIRES_IN' => self::EMAIL_CONFIRMATION_EXPIRES_IN,
             ],
         );
     }
