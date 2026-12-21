@@ -21,7 +21,7 @@ class MailService
     private const string TEMPLATE_ORG_INVITATION = '51ca5d73-5515-4465-ad0b-a84da700ca9c';
 
     /** Resend dashboard template ID for the early access invitation email */
-    private const string TEMPLATE_EARLY_ACCESS_INVITATION = 'd3a2195-64d4-4d43-9a42-25fc46cdf0bb';
+    private const string TEMPLATE_EARLY_ACCESS_INVITATION = 'ad3a2195-64d4-4d43-9a42-25fc46cdf0bb';
 
     /** Resend dashboard template ID for the weekly report email */
     private const string TEMPLATE_WEEKLY_REPORT = 'bb90f527-f132-4d53-a230-fe973f97d940';
