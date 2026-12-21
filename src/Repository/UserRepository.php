@@ -22,8 +22,8 @@ class UserRepository
     public function create(User $user): void
     {
         $sql = <<<SQL
-            INSERT INTO users (user_id, email, password)
-            VALUES (:userId, :email, :password)
+            INSERT INTO users (user_id, email, password, email_verified_at)
+            VALUES (:userId, :email, :password, :emailVerifiedAt)
         SQL;
 
         $this->pdo->beginTransaction();
@@ -33,6 +33,7 @@ class UserRepository
                 'userId' => $user->getUserId()->asString(),
                 'email' => $user->getEmail()->asString(),
                 'password' => $user->getPassword()?->asString(),
+                'emailVerifiedAt' => $user->getEmailVerifiedAt()?->format('Y-m-d H:i:s'),
             ]);
             $this->pdo->commit();
         } catch (PDOException $e) {
@@ -48,7 +49,7 @@ class UserRepository
     public function findByEmail(UserEmail $email, ?UserId $excludeUserId = null): ?User
     {
         $sql = <<<SQL
-            SELECT user_id, email, password, is_active, last_active, created_at, updated_at
+            SELECT user_id, email, password, is_active, last_active, created_at, updated_at, email_verified_at
             FROM users
             WHERE email = :email
         SQL;
@@ -79,7 +80,7 @@ class UserRepository
     public function findById(UserId $userId): ?User
     {
         $sql = <<<SQL
-            SELECT user_id, email, password, is_active, last_active, created_at, updated_at
+            SELECT user_id, email, password, is_active, last_active, created_at, updated_at, email_verified_at
             FROM users
             WHERE user_id = :user_id
         SQL;
@@ -108,6 +109,7 @@ class UserRepository
                 email      = :email,
                 password   = :password,
                 is_active  = :isActive,
+                email_verified_at = :emailVerifiedAt,
                 updated_at = NOW()
             WHERE user_id  = :userId
         SQL;
@@ -118,6 +120,7 @@ class UserRepository
                 'email'      => $user->getEmail()->asString(),
                 'password'   => $user->getPassword()?->asString(),
                 'isActive'   => (int) $user->isActive(),
+                'emailVerifiedAt' => $user->getEmailVerifiedAt()?->format('Y-m-d H:i:s'),
                 'userId'     => $user->getUserId()->asString(),
             ]);
         } catch (PDOException $e) {
