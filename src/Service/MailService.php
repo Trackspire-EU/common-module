@@ -42,6 +42,9 @@ class MailService
     /** Resend dashboard template ID for the welcome email, sent once the address is confirmed */
     private const string TEMPLATE_WELCOME = 'b44e1711-b51c-47ca-bdd7-ffdffc1a98df';
 
+    /** Resend dashboard template ID for adding a password to an account that signs in through a provider */
+    private const string TEMPLATE_PASSWORD_SETUP = '6a1ef75b-c3a1-4200-ac17-7748f30e54df';
+
     /** Where the welcome email points for help */
     private const string DOCS_URL = 'https://docs.trackspire.eu/docs/installation';
 
@@ -67,6 +70,22 @@ class MailService
             self::TEMPLATE_PASSWORD_RESET,
             [
                 'RESET_URL' => $resetUrl,
+                'EXPIRES_IN' => '1 hour',
+            ],
+        );
+    }
+
+    /** Uses the reset flow: the link opens the reset page, which sets the first password just the same. */
+    public function sendPasswordSetupEmail(UserEmail $toEmail, string $resetToken): void
+    {
+        $appUrl = $this->envRepo->get('APP_URL', 'http://localhost:5173');
+
+        $this->sendTemplate(
+            $toEmail->asString(),
+            'Set a password for your Trackspire account',
+            self::TEMPLATE_PASSWORD_SETUP,
+            [
+                'SETUP_URL' => $appUrl . '/reset-password?setup=1&token=' . urlencode($resetToken),
                 'EXPIRES_IN' => '1 hour',
             ],
         );
