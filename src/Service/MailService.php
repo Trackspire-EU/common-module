@@ -35,6 +35,9 @@ class MailService
     /** Resend dashboard template ID for security notices about changes to an account */
     private const string TEMPLATE_SECURITY_NOTICE = '4c6ae8ad-9423-4fb0-9c21-9e373618b1db';
 
+    /** Resend dashboard template ID for confirming the deletion of an account */
+    private const string TEMPLATE_ACCOUNT_DELETION = 'd4628cd4-494b-4821-8fc6-d16fe55e3772';
+
     /** How long a confirmation link stays valid, as shown in the mail */
     private const string EMAIL_CONFIRMATION_EXPIRES_IN = '24 hours';
 
@@ -186,6 +189,21 @@ class MailService
             $token,
             'Confirm your new email address',
             'You asked to use this address for your Trackspire account. It is only changed once you confirm.',
+        );
+    }
+
+    public function sendAccountDeletionConfirmation(UserEmail $toEmail, string $token, string $expiresIn): void
+    {
+        $appUrl = $this->envRepo->get('APP_URL', 'http://localhost:5173');
+
+        $this->sendTemplate(
+            $toEmail->asString(),
+            'Confirm the deletion of your Trackspire account',
+            self::TEMPLATE_ACCOUNT_DELETION,
+            [
+                'CONFIRM_URL' => $appUrl . '/confirm-account-deletion?token=' . urlencode($token),
+                'EXPIRES_IN' => $expiresIn,
+            ],
         );
     }
 
