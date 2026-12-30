@@ -44,7 +44,8 @@ class SiteTrackingConfig
             trackCopy:             false,
             trackFormInteractions: false,
             trackHeatmap:          false,
-            saltUserIds:           false,
+            // On by default: the visitor hash then changes every UTC day, so visitors are not recognised across days
+            saltUserIds:           true,
         );
     }
 
